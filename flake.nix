@@ -6,7 +6,7 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    simple-nixos-mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/master";
+    simple-nixos-mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/main";
     simple-nixos-mailserver.inputs.nixpkgs.follows = "nixpkgs";
   };
   outputs =
@@ -61,7 +61,7 @@
           { ... }:
           {
             imports = [
-              simple-nixos-mailserver.nixosModule
+              simple-nixos-mailserver.nixosModules.default
               ./personas/mailserver
             ];
           }
