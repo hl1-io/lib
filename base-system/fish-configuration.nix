@@ -5,7 +5,7 @@
   ...
 }:
 let
-  workspaces = import ./workspaces.nix;
+  workspaces = config.hl1-io.workspaces;
 
   listToString = list: lib.concatStringsSep " " list;
 
@@ -22,15 +22,70 @@ let
     )}
 
     function __workspaces_cleanup_${name}
-      ${set.cleanup or ""}
+      ${set.cleanup}
     end
   '';
 in
 {
-  programs.fish.functions.hxo = {
+  options.hl1-io.workspaces = lib.mkOption {
+    default = { };
+    description = ''
+      Directory-scoped fish function sets. When the shell enters one of a
+      workspace's `roots`, its functions are loaded (named `<prefix><name>`);
+      leaving runs `cleanup` and unloads them.
+    '';
+    example = lib.literalExpression ''
+      {
+        example = {
+          roots = [ "$HOME/code/example" ];
+          prefix = "ex_";
+          functions.load_credentials = {
+            description = "Export credentials for this workspace";
+            content = "set -gx VAULT_ADDR https://vault.example.com";
+          };
+          cleanup = "set -e VAULT_ADDR";
+        };
+      }
+    '';
+    type = lib.types.attrsOf (
+      lib.types.submodule {
+        options = {
+          roots = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            description = "Directories (fish-expanded) that activate this workspace";
+          };
+          prefix = lib.mkOption {
+            type = lib.types.str;
+            description = "Prefix applied to every function name in this workspace";
+          };
+          functions = lib.mkOption {
+            default = { };
+            type = lib.types.attrsOf (
+              lib.types.submodule {
+                options = {
+                  description = lib.mkOption {
+                    type = lib.types.str;
+                    default = "";
+                  };
+                  content = lib.mkOption { type = lib.types.lines; };
+                };
+              }
+            );
+          };
+          cleanup = lib.mkOption {
+            type = lib.types.lines;
+            default = "";
+            description = "Fish code run when leaving the workspace";
+          };
+        };
+      }
+    );
+  };
+
+  config.programs.fish.functions.hxo = {
     body = "${pkgs.helix}/bin/hx (${pkgs.xplr}/bin/xplr)";
   };
-  programs.fish.interactiveShellInit = ''
+  config.programs.fish.interactiveShellInit = ''
       # Makes nix-shell maintain fish?
       # ${pkgs.any-nix-shell}/bin/any-nix-shell fish --info-right | source
       # Base directory for function sets
@@ -177,7 +232,7 @@ in
   '';
 
   # Create function set files
-  home.file = lib.mkMerge (
+  config.home.file = lib.mkMerge (
     lib.mapAttrsToList (name: set: {
       "${config.home.homeDirectory}/.config/fish/function_sets/${name}.fish".text =
         generateWorkspaceContent name set;

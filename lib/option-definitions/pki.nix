@@ -27,7 +27,7 @@ with lib;
       type = types.nullOr types.str;
       default = null;
       description = "Fingerprint of the root CA certificate, used to configure the step CLI client";
-      example = "7b1c58d99a067a170dcadd3b892af2c903f594d6bcc4d2d04762a05962a3618d";
+      example = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
     };
   };
 }

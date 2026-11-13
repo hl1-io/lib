@@ -44,7 +44,7 @@ Wine with a Wine prefix we control directly.
 All paths are relative to the repo root. Files not listed should not be
 touched.
 
-### 1. `hl1-io/personas/games/space-engineers/install.nix`
+### 1. `personas/games/space-engineers/install.nix`
 
 Rewrite this file. The new install service must:
 
@@ -92,7 +92,7 @@ Yes, the install service needs `DISPLAY=:99` too — `wineboot` and the
 in the current config; add `space-engineers-display.service` to this unit's
 `after` and `requires` so the display is up during install.
 
-### 2. `hl1-io/personas/games/space-engineers/server.nix`
+### 2. `personas/games/space-engineers/server.nix`
 
 Rewrite the `serverScript` and the service's `Environment`.
 
@@ -132,14 +132,14 @@ Remove: `GAMEID`, `STEAM_COMPAT_DATA_PATH`, `STEAM_COMPAT_CLIENT_INSTALL_PATH`,
 `KillMode = "control-group"` stays — it correctly cleans up wine64,
 wineserver, the SEDS process, and the log-tail child together.
 
-### 3. `hl1-io/personas/games/space-engineers/update.nix`
+### 3. `personas/games/space-engineers/update.nix`
 
 The only change here is removing any reliance on Proton/umu. The current
 update script already uses raw `steamcmd` with `HOME=${cfg.installDir}`,
 which is correct under bare Wine too. No functional changes needed; just
 verify nothing else snuck in.
 
-### 4. `hl1-io/personas/games/space-engineers/default.nix`
+### 4. `personas/games/space-engineers/default.nix`
 
 - Add `${cfg.installDir}/wineprefix` to the `systemd.tmpfiles.rules` block
   (mode `0750`, owned by the `spaceengineers` user/group).
@@ -150,7 +150,7 @@ verify nothing else snuck in.
   `pkgs.wineWowPackages.stable` and `pkgs.winetricks`. `steamcmd` stays.
 - Firewall rules stay as-is.
 
-### 5. `hl1-io/personas/games/space-engineers/display.nix`
+### 5. `personas/games/space-engineers/display.nix`
 
 No changes needed. Bare Wine still wants a display.
 

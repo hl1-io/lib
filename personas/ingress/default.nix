@@ -51,7 +51,7 @@ in
     permissions = "0400";
     user = "traefik";
     group = "traefik";
-    keyCommand = hlib.readPassAsEnv "DO_AUTH_TOKEN" "digitalocean-token";
+    keyCommand = with config.hl1-io.ingress.acme; hlib.readPassAsEnv dnsTokenEnv dnsTokenSecret;
   };
 
   services.traefik.environmentFiles = [ "/run/keys/traefik.env" ];
@@ -61,12 +61,11 @@ in
       level = "DEBUG";
     };
 
-    # TODO: make this more configurable
     certificatesResolvers.lets-encrypt-dns.acme = {
       email = config.hl1-io.profile.email;
       storage = "/etc/traefik/acme.json";
       dnsChallenge = {
-        provider = "digitalocean";
+        provider = config.hl1-io.ingress.acme.dnsProvider;
         delayBeforeCheck = 0;
       };
     };
@@ -95,10 +94,6 @@ in
         };
         dbs = {
           address = ":4443";
-        };
-        # This is special because gitea runs in nomad
-        gitea-ssh = {
-          address = ":22442";
         };
       }
       (lib.mapAttrs (_: entry: { address = ":${toString entry.port}"; }) allRequestedEntrypoints)

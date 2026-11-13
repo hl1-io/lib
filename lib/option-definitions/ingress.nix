@@ -26,6 +26,24 @@ in
         Used to create additional entrypoints on the ingress node (useful for things like postgres)
       '';
     };
+
+    acme = {
+      dnsProvider = mkOption {
+        type = types.str;
+        default = "digitalocean";
+        description = "Traefik/lego DNS challenge provider used for Let's Encrypt certificates";
+      };
+      dnsTokenEnv = mkOption {
+        type = types.str;
+        default = "DO_AUTH_TOKEN";
+        description = "Environment variable the DNS provider reads its API token from";
+      };
+      dnsTokenSecret = mkOption {
+        type = types.str;
+        default = "digitalocean-token";
+        description = "Password-store path holding the DNS provider API token";
+      };
+    };
   };
   config.assertions =
     let
