@@ -1,0 +1,27 @@
+// Project settings for Zed. nixd evaluates these expressions from the
+// workspace root, so `./.` is this repository.
+//
+// Completions come from evaluating `default-node` with this flake's own
+// inputs, so they cover the hl1-io options alongside NixOS and home-manager.
+{
+  "lsp": {
+    "nixd": {
+      "settings": {
+        "nixpkgs": {
+          "expr": "import (builtins.getFlake (builtins.toString ./.)).inputs.nixpkgs { }"
+        },
+        "formatting": {
+          "command": ["nixfmt"]
+        },
+        "options": {
+          "nixos": {
+            "expr": "let f = builtins.getFlake (builtins.toString ./.); in (f.inputs.nixpkgs.lib.nixosSystem { system = \"x86_64-linux\"; modules = [ f.default-node ]; }).options"
+          },
+          "home-manager": {
+            "expr": "let f = builtins.getFlake (builtins.toString ./.); in (f.inputs.nixpkgs.lib.nixosSystem { system = \"x86_64-linux\"; modules = [ f.default-node ]; }).options.home-manager.users.type.getSubOptions [ ]"
+          }
+        }
+      }
+    }
+  }
+}
