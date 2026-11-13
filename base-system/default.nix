@@ -40,6 +40,7 @@
 
     viddy # Better Watch
     btop # Better top
+    rocm-smi # ROCm System Monitor (Allows GPU panel in btop)
     lsd # Better ls
     fd # Better find
     bat # Better cat

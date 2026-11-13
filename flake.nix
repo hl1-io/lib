@@ -14,7 +14,6 @@
       nixpkgs,
       home-manager,
       simple-nixos-mailserver,
-      self,
       ...
     }:
     {
