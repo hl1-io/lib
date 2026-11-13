@@ -84,7 +84,7 @@
 
     visidata # CSV / TSV / SQLite / Parquet(?) explorer
   ]
-  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+  ++ lib.optionals (lib.meta.availableOn pkgs.stdenv.hostPlatform pkgs.rocmPackages.rocm-smi) [
     rocmPackages.rocm-smi # ROCm System Monitor (Allows GPU panel in btop)
   ];
 
