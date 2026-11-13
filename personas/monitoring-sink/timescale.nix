@@ -62,7 +62,7 @@
   };
 
   # https://www.pgadmin.org/docs/pgadmin4/development/oauth2.html
-  services.pgadmin = lib.mkIf config.hl1-io.monitoring.pgadmin.enable {
+  services.pgadmin = lib.mkIf config.hl1-io.monitoring.sink.pgadmin.enable {
     enable = true;
     initialEmail = config.hl1-io.profile.email;
     openFirewall = true;

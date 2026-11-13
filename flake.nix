@@ -3,8 +3,8 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.05";
     home-manager = {
-      url = "github:nix-community/home-manager/release-25.05";
-      inputs.nixpkgs.follows = "nixpkgs-stable";
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     simple-nixos-mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/master";
     simple-nixos-mailserver.inputs.nixpkgs.follows = "nixpkgs";
@@ -14,6 +14,7 @@
       nixpkgs,
       home-manager,
       simple-nixos-mailserver,
+      self,
       ...
     }:
     {
@@ -31,6 +32,9 @@
         base = import ./base-system;
         linux = import ./base-system/linux.nix;
         darwin = import ./base-system/darwin.nix;
+
+        games.terraria = import ./personas/games/terraria;
+        games.space-engineers = import ./personas/games/space-engineers;
 
         consul.client = import ./personas/consul/client;
         consul.server = import ./personas/consul/server;
@@ -52,6 +56,7 @@
         workstation = import ./personas/workstation;
         workstation-user = import ./personas/workstation/user;
         bastion = import ./personas/bastion;
+        automoton = import ./personas/automoton;
         mailserver = (
           { ... }:
           {
@@ -67,6 +72,34 @@
           relay = import ./personas/rustdesk/relay.nix;
         };
       };
+
+      # Opinionated base for a NixOS node: home-manager, base system, linux user,
+      # hl1-io options and helper modules. Site-specific values (backup target,
+      # profile, pki, domains) are expected to be set by the consumer.
+      default-node =
+        {
+          config,
+          lib,
+          pkgs,
+          ...
+        }:
+        {
+          _module.args.hlib = import ./lib {
+            inherit config;
+            inherit lib;
+          };
+          _module.args.hl1 = self;
+          _module.args.system = pkgs.stdenv.hostPlatform.system;
+          imports = [
+            home-manager.nixosModules.home-manager
+            ./base-system
+            ./base-system/linux.nix
+            ./lib/hl1-io.nix
+            ./lib/systemd-watch.nix
+            ./lib/vault-agent.nix
+            ./lib/consul-service.nix
+          ];
+        };
 
       inject-fish-functions = import ./base-system/fish-configuration.nix;
       lib =

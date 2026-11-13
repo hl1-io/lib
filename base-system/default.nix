@@ -40,7 +40,6 @@
 
     viddy # Better Watch
     btop # Better top
-    rocm-smi # ROCm System Monitor (Allows GPU panel in btop)
     lsd # Better ls
     fd # Better find
     bat # Better cat
@@ -63,7 +62,6 @@
     pandoc # document converter
     glow # markdown renderer
     tv # CSV Renderer
-    links2 # TUI Browser
     pciutils
 
     fishPlugins.done
@@ -85,6 +83,9 @@
     lsof
 
     visidata # CSV / TSV / SQLite / Parquet(?) explorer
+  ]
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    rocmPackages.rocm-smi # ROCm System Monitor (Allows GPU panel in btop)
   ];
 
   # Shell Configuration
@@ -124,7 +125,6 @@
   # Disable items that are not needed
 
   environment.variables.EDITOR = "hx";
-  environment.variables.BROWSER = lib.mkDefault "links";
 
   home-manager.users =
     let
@@ -147,7 +147,7 @@
           ];
         }
       );
-      "${config.hl1-ioprofile.username}" = (
+      "${config.hl1-io.profile.username}" = (
         { ... }:
         {
           imports = [

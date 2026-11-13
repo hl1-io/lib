@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   osConfig,
   ...
@@ -62,6 +61,8 @@
         config = {
           eval.target.args = [ "--impure" ];
           options.hl1.expr = ''(builtins.getFlake "${osConfig.hl1-io.hliac-location}").outputs.options'';
+          options.home-manager.expr = ''(builtins.getFlake "${osConfig.hl1-io.hliac-location}").nixosConfigurations.default.options.home-manager.users.type.getSubOptions []'';
+          options.nixos.expr = ''(builtins.getFlake "${osConfig.hl1-io.hliac-location}").nixosConfigurations.default.options'';
         };
       };
     };
@@ -70,8 +71,8 @@
 
   programs.git = {
     enable = true;
-    extraConfig = {
-      user = with config.hl1-io.profile; {
+    settings = {
+      user = with osConfig.hl1-io.profile; {
         email = email;
         name = givenName + " " + familyName;
       };

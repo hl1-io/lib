@@ -165,6 +165,18 @@ in
     '';
   };
 
+  environment.etc."/traefik.dyn/insecure-transport.yaml" = {
+    user = "traefik";
+    group = "traefik";
+    mode = "400";
+    text = ''
+      http:
+        serversTransports:
+          insecure:
+            insecureSkipVerify: true
+    '';
+  };
+
   environment.etc."/traefik.dyn/secure.yaml" = {
     # TODO: Make this more configurable
     text = ''

@@ -8,41 +8,41 @@ let
   #   # url = "https://huggingface.co/mistralai/Devstral-Small-2507_gguf/resolve/main/Devstral-Small-2507-Q5_K_M.gguf";
   # };
 
-  modelDrv = pkgs.fetchurl {
-    # url = "https://huggingface.co/mistralai/Devstral-Small-2507_gguf/resolve/main/Devstral-Small-2507-Q5_K_M.gguf";
-    # url = "https://huggingface.co/mistralai/Devstral-Small-2507_gguf/resolve/main/Devstral-Small-2507-Q4_K_M.gguf";
-    # url = "https://huggingface.co/unsloth/GLM-4.5-Air-GGUF/resolve/main/GLM-4.5-Air-UD-IQ2_M.gguf";
-    url = "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf";
-    sha256 = "sha256-2YzcvQPhfOR2gUNbUVDjTBQX9QtcABndVg5IgsV0V4U=";
-  };
+  # modelDrv = pkgs.fetchurl {
+  #   # url = "https://huggingface.co/mistralai/Devstral-Small-2507_gguf/resolve/main/Devstral-Small-2507-Q5_K_M.gguf";
+  #   # url = "https://huggingface.co/mistralai/Devstral-Small-2507_gguf/resolve/main/Devstral-Small-2507-Q4_K_M.gguf";
+  #   # url = "https://huggingface.co/unsloth/GLM-4.5-Air-GGUF/resolve/main/GLM-4.5-Air-UD-IQ2_M.gguf";
+  #   url = "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf";
+  #   sha256 = "sha256-2YzcvQPhfOR2gUNbUVDjTBQX9QtcABndVg5IgsV0V4U=";
+  # };
   #
   # modelSrc = lib.fileset.toSource {
   #   root = ./.;
   #   fileset = ./gpt-oss-20b.gguf;
   # };
 
-  llama-cpp-vulkan = (
-    pkgs.llama-cpp.overrideAttrs (old: {
-      cmakeFlags = (old.cmakeFlags or [ ]) ++ [
-        "-DGGML_VULKAN=ON"
-        # keep BLAS if you want it; your log shows it's detected
-        # "-DGGML_BLAS=ON"
-      ];
+  # llama-cpp-vulkan = (
+  #   pkgs.llama-cpp.overrideAttrs (old: {
+  #     cmakeFlags = (old.cmakeFlags or [ ]) ++ [
+  #       "-DGGML_VULKAN=ON"
+  #       # keep BLAS if you want it; your log shows it's detected
+  #       # "-DGGML_BLAS=ON"
+  #     ];
 
-      # Let CMake find Vulkan + glslc
-      nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-        pkgs.pkg-config
-      ];
+  #     # Let CMake find Vulkan + glslc
+  #     nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+  #       pkgs.pkg-config
+  #     ];
 
-      buildInputs = (old.buildInputs or [ ]) ++ [
-        pkgs.vulkan-headers # provides Vulkan_INCLUDE_DIR
-        pkgs.vulkan-loader # provides libvulkan.so (Vulkan_LIBRARY)
-        pkgs.shaderc # provides `glslc`
-        pkgs.glslang # (usually pulled by shaderc; safe to add)
-        pkgs.spirv-tools # helpful for shader compilation chain
-      ];
-    })
-  );
+  #     buildInputs = (old.buildInputs or [ ]) ++ [
+  #       pkgs.vulkan-headers # provides Vulkan_INCLUDE_DIR
+  #       pkgs.vulkan-loader # provides libvulkan.so (Vulkan_LIBRARY)
+  #       pkgs.shaderc # provides `glslc`
+  #       pkgs.glslang # (usually pulled by shaderc; safe to add)
+  #       pkgs.spirv-tools # helpful for shader compilation chain
+  #     ];
+  #   })
+  # );
 in
 {
 
@@ -60,39 +60,39 @@ in
     vulkan-tools # vulkaninfo
     clinfo # useful even if you skip OpenCL/HIP
     lm_sensors
-    llama-cpp-vulkan
   ];
 
-  services.llama-cpp = {
-    enable = true;
-    port = 11111;
-    package = llama-cpp-vulkan;
-
-    model = modelDrv;
-    # model = "${modelSrc}/gpt-oss-20b.gguf";
-    extraFlags = [
-      "--n-gpu-layers"
-      "40"
-      "--alias"
-      "qwen3-8b"
-      "--main-gpu"
-      "1" # Skip APU
-    ];
-  };
-
-  # services.ollama = {
+  # services.llama-cpp = {
   #   enable = true;
-  #   host = "0.0.0.0";
   #   port = 11111;
-  #   acceleration = "rocm";
-  #   environmentVariables = {
-  #     # ROC_ENABLE_PRE_VEGA = "1";
-  #     # HSA_OVERRIDE_GFX_VERSION = "10.3.0";
-  #     # ROCR_VISIBLE_DEVICES = "0";
-  #     # HCC_AMDGPU_TARGET = "gfx1010";
-  #     # HIP_VISIBLE_DEVICES = "2";
-  #   };
+  #   package = llama-cpp-vulkan;
+
+  #   model = modelDrv;
+  #   # model = "${modelSrc}/gpt-oss-20b.gguf";
+  #   extraFlags = [
+  #     "--n-gpu-layers"
+  #     "40"
+  #     "--alias"
+  #     "qwen3-8b"
+  #     "--main-gpu"
+  #     "1" # Skip APU
+  #   ];
   # };
+
+  services.ollama = {
+    enable = true;
+    host = "0.0.0.0";
+    port = 11111;
+    acceleration = "rocm";
+    environmentVariables = {
+      OLLAMA_VULKAN = "1";
+      # ROC_ENABLE_PRE_VEGA = "1";
+      # HSA_OVERRIDE_GFX_VERSION = "10.3.0";
+      # ROCR_VISIBLE_DEVICES = "0";
+      # HCC_AMDGPU_TARGET = "gfx1010";
+      # HIP_VISIBLE_DEVICES = "2";
+    };
+  };
 
   networking.firewall.allowedTCPPorts = [
     11111

@@ -1,10 +1,11 @@
-{ hlib, config, ... }: {
+{ hlib, config, ... }:
+{
   imports = [ ./accounts.nix ];
   config = {
     hl1-io.node-meta.personas = [ "mailserver" ];
     mailserver.enable = true;
-    mailserver.domains = [ config.hl1-io.domains.primary ]
-      ++ config.hl1-io.mail.additionalDomains;
+    mailserver.stateVersion = 3;
+    mailserver.domains = [ config.hl1-io.domains.primary ] ++ config.hl1-io.mail.additionalDomains;
     mailserver.fqdn = config.hl1-io.mail.fqdn;
 
     mailserver.certificateScheme = "manual";
@@ -14,7 +15,10 @@
     # Disable kresd for now, this breaks internal DNS Resolution
     mailserver.localDnsResolver = false;
 
-    hl1-io.backup.paths = [ "/var/vmail" "/var/dkim" ];
+    hl1-io.backup.paths = [
+      "/var/vmail"
+      "/var/dkim"
+    ];
 
     hl1-io.ingress.requestedEntrypoints = {
       "imap" = {
@@ -86,15 +90,13 @@
       destDir = "/etc/mail.d";
       name = "mail.crt";
 
-      keyCommand =
-        hlib.readPass "certs/${config.hl1-io.mail.fqdn}.crt";
+      keyCommand = hlib.readPass "certs/${config.hl1-io.mail.fqdn}.crt";
     };
     deployment.keys."mail-key" = {
       destDir = "/etc/mail.d";
       name = "mail.pem";
 
-      keyCommand =
-        hlib.readPass "certs/${config.hl1-io.mail.fqdn}.pem";
+      keyCommand = hlib.readPass "certs/${config.hl1-io.mail.fqdn}.pem";
     };
   };
 }

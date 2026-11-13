@@ -6,7 +6,7 @@ with lib; {
       default = false;
     };
     pool = mkOption {
-      type = types.string;
+      type = types.str;
       default = "default";
     };
   };

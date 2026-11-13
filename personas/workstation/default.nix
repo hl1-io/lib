@@ -1,9 +1,10 @@
-{ pkgs, ... }: {
+{ pkgs-stable, pkgs, ... }:
+{
   hl1-io.node-meta.personas = [ "workstation" ];
   environment.systemPackages = with pkgs; [
     colmena
     gopass # Password manager
-    kanidm # IAC CLI
+    pkgs-stable.kanidm # IAC CLI
     terraform-ls
     stdenv.cc.cc.lib
     # nodePackages_latest.graphql-language-service-cli
@@ -33,7 +34,9 @@
   ];
 
   # Enable Docker
-  boot.kernel.sysctl = { "net.ipv4.ip_unprivileged_port_start" = 0; };
+  boot.kernel.sysctl = {
+    "net.ipv4.ip_unprivileged_port_start" = 0;
+  };
   virtualisation.docker = {
     enable = true;
     rootless = {
