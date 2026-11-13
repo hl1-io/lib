@@ -32,7 +32,6 @@ in
     80
     443
     4443
-    22442
   ]
   ++ (lib.mapAttrsToList (_: entry: entry.port) allRequestedEntrypoints);
 
