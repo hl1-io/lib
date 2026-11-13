@@ -8,9 +8,9 @@
     mailserver.domains = [ config.hl1-io.domains.primary ] ++ config.hl1-io.mail.additionalDomains;
     mailserver.fqdn = config.hl1-io.mail.fqdn;
 
-    mailserver.certificateScheme = "manual";
-    mailserver.certificateFile = "/etc/mail.d/mail.crt";
-    mailserver.keyFile = "/etc/mail.d/mail.pem";
+    # Certificates are deployed as colmena keys (see deployment.keys below).
+    mailserver.x509.certificateFile = "/etc/mail.d/mail.crt";
+    mailserver.x509.privateKeyFile = "/etc/mail.d/mail.pem";
 
     # Disable kresd for now, this breaks internal DNS Resolution
     mailserver.localDnsResolver = false;
