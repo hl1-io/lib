@@ -303,6 +303,29 @@ in
       default = 4096;
       description = "TasksMax for the user's slice";
     };
+    remoteControl = {
+      enable = lib.mkEnableOption ''
+        a long-running `claude remote-control` server inside the sandbox, so
+        sessions can be driven from claude.ai/code or the mobile app without an
+        SSH login. Log in once interactively (`claude`, then /login) first'';
+      directory = lib.mkOption {
+        type = lib.types.str;
+        default = home;
+        defaultText = lib.literalExpression ''"/home/''${user}"'';
+        description = "Directory remote-control sessions start in; must be inside the user's home";
+      };
+      extraArgs = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        example = [
+          "--spawn"
+          "worktree"
+          "--permission-mode"
+          "acceptEdits"
+        ];
+        description = "Extra arguments for `claude remote-control`";
+      };
+    };
   };
 
   config = {
@@ -345,6 +368,37 @@ in
         CPUQuota = cfg.cpuQuota;
         TasksMax = cfg.tasksMax;
       };
+    };
+
+    # A login's sandbox dies with its SSH session (bwrap is the login process and
+    # owns the PID namespace), so anything meant to outlive a login runs as its
+    # own sandbox under systemd. `script` gives the TUI a pty to draw on.
+    systemd.services.claude-remote-control = lib.mkIf cfg.remoteControl.enable {
+      description = "Claude Code remote control (sandboxed)";
+      wantedBy = [ "multi-user.target" ];
+      wants = [ "network-online.target" ];
+      after = [ "network-online.target" ];
+      serviceConfig = {
+        User = cfg.user;
+        Group = cfg.user;
+        # Share the login sessions' memory/CPU cap.
+        Slice = "user-${uid}.slice";
+        WorkingDirectory = cfg.remoteControl.directory;
+        ExecStart = lib.escapeShellArgs [
+          "${pkgs.util-linux}/bin/script"
+          "--quiet"
+          "--flush"
+          "--return"
+          "--command"
+          "${shell}/bin/claude-env-shell -c ${
+            lib.escapeShellArg ("exec claude remote-control " + lib.escapeShellArgs cfg.remoteControl.extraArgs)
+          }"
+          "/dev/null"
+        ];
+        Restart = "always";
+        RestartSec = "15s";
+      };
+      environment.TERM = "xterm-256color";
     };
 
     networking.firewall = lib.mkIf (!config.networking.nftables.enable) {
