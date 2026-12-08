@@ -325,7 +325,6 @@ in
     # parent terminal is blocked at the kernel instead of with --new-session,
     # which would break job control in the interactive shell.
     security.allowUserNamespaces = true;
-    security.unprivilegedUsernsClone = lib.mkDefault true;
     boot.kernel.sysctl."dev.tty.legacy_tiocsti" = lib.mkDefault 0;
 
     services.openssh.extraConfig = ''
