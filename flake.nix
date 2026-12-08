@@ -57,6 +57,7 @@
         workstation-user = import ./personas/workstation/user;
         bastion = import ./personas/bastion;
         automoton = import ./personas/automoton;
+        claude-env = import ./personas/claude-env;
         mailserver = (
           { ... }:
           {
